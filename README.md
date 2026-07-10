@@ -1,78 +1,149 @@
-# northline/property
+# Real Estate Marketplace
 
-An English-first, D1-backed property marketplace for homes, rentals, shops, and offices. The Worker has three roles: house hunter, property owner, and the single configured admin account (`account@aliahad.com`).
+An English-first property marketplace for finding and presenting homes, rentals, shops, and offices.
 
-## Local development
+The live website is available at:
 
-```bash
-pnpm install
-pnpm db:migrate
-pnpm dev
-```
+**https://realestate.aliahad.workers.dev**
 
-For the production-like Worker preview:
+This guide is written for people using and managing the marketplace. It does not require programming knowledge.
 
-```bash
-pnpm preview
-```
+## What the marketplace offers
 
-The local seed migration contains fictional inventory only. It is replaceable fixture data; production public reads fail closed when D1 is unavailable.
+Visitors can:
 
-## Verification
+- Search homes, rentals, shops, and offices.
+- Browse properties in a list or grid.
+- View photos, floor plans, videos, 3D tour links, layouts, fees, policies, and approximate locations.
+- Save favorite properties.
+- Contact an owner through messages.
+- Request a viewing or booking.
+- Ask and answer questions about residential communities.
+- Report information that appears inaccurate or suspicious.
 
-```bash
-pnpm cf-typegen
-pnpm typecheck
-pnpm lint
-pnpm test
-pnpm build
-pnpm exec wrangler check
-pnpm exec wrangler deploy --dry-run
-pnpm db:migrate
-pnpm preview
-```
+The site is designed for global listings. Each property can have its own location, currency, price, area, and contact details.
 
-The integration suite applies every committed SQL migration through the Cloudflare D1 test fixture before exercising the Worker APIs.
+## The three user types
 
-## Cloudflare resources
+### House hunters
 
-Production resources:
+House hunters search for properties, save favorites, contact owners, ask questions, and manage viewing or booking requests.
 
-- D1: `realestate-db`
-- R2: `realestate-media`
-- Cloudflare Images and Stream resources for public listing media
-- Queues: `realestate-tasks-*` and `realestate-tasks-dlq-*`
-- Email Service binding with the configured sender
+### Property owners
 
-The production resource IDs are committed in `wrangler.jsonc`. Set production secrets:
+Property owners create a profile, submit verification evidence, add listings, upload property media, answer inquiries, and respond to booking requests.
 
-```bash
-pnpm exec wrangler secret put SESSION_SECRET
-pnpm exec wrangler secret put TURNSTILE_SECRET_KEY
-pnpm exec wrangler secret put CF_IMAGES_API_TOKEN
-pnpm exec wrangler secret put MAP_TILE_TOKEN
-```
+Owners must be verified before they can publish listings. Every submitted listing goes through review.
 
-Configure `ENVIRONMENT`, `ADMIN_EMAIL`, `AUTH_EMAIL_FROM`, `CF_ACCOUNT_ID`, `MAP_STYLE_URL`, and `PUBLIC_MEDIA_ORIGIN` as vars. For local auth, copy `.dev.vars.example` to `.dev.vars` and replace the local secret. `SESSION_SECRET` is mandatory for production; there is no production fallback.
+### Administrator
 
-## Deployment runbook
+The administrator manages trust and quality across the marketplace:
 
-1. Verify the Email Service sender, Images token, Stream binding, queues, and Turnstile site/secret.
-2. Apply remote migrations before deploying code:
+- Reviews and verifies owners.
+- Approves, edits, publishes, rejects, archives, or highlights listings.
+- Approves trust-sensitive labels such as “No agency fee”.
+- Reviews reports and suspicious activity.
+- Manages promotional banners.
+- Reviews marketplace activity and moderation history.
 
-   ```bash
-   pnpm db:migrate:remote
-   ```
+Administrator access is reserved for **account@aliahad.com**.
 
-3. Smoke-test `/`, `/search`, a published listing, `/healthz`, `/api/health`, OTP, owner submission, admin moderation, media upload authorization, and queue processing.
-4. Deploy with `pnpm deploy`.
-5. Monitor Workers Logs, D1 errors, queue backlog/DLQ, Email Service delivery, Stream/Image processing, WAF events, and request-duration tails.
-6. For rollback, deploy the previous known-good Worker version using `wrangler versions list` and `wrangler versions deploy <version-id>`. Do not roll back migrations; use a forward-compatible migration.
+## Signing in
 
-Verification documents are private R2 objects under `private/verification/<owner-id>/` and are only served to an authenticated admin. Establish a retention/deletion job before accepting real documents.
+1. Select **Log in**.
+2. Enter your email address.
+3. Check your inbox for the six-digit sign-in code.
+4. Enter the code before it expires.
 
-## Scope
+Sign-in emails are sent from **ali@noreply.aliahad.com**. Never share a sign-in code with another person.
 
-V2 includes D1-backed search and publishing, OTP sessions, role and ownership checks, owner verification, listing lifecycle, favorites, bookings, asynchronous inbox messaging, Q&A, reports, moderation, marketing banners, R2 private documents, Images/Stream upload seams, MapLibre fallback/configuration, queue outbox processing, SEO, security headers, and structured request logs.
+The administrator account is restricted to the configured administrator email. A normal user cannot make their own account an administrator.
 
-Payments, escrow, e-signature, MLS imports, third-party KYC, real-time chat, and AI recommendations remain outside this release.
+## Finding a property
+
+Use the search bar on the home page or open the search page to filter by:
+
+- Property category: new home, second-hand home, rental, or commercial.
+- Commercial type: shop or office.
+- Sale or lease.
+- Location.
+- Price range.
+- Bedrooms and area.
+- Property labels and features.
+
+Open a property to see its main price, photos, layout, fee details, deposit policy, lease information, location preview, owner contact area, community information, and similar properties.
+
+## Saving, sharing, and contacting an owner
+
+Use the heart button to save a property to **Favorites**. Use the share button to copy or share the property link.
+
+Use **Message owner** for questions. Use **Quick booking** when you want to request a viewing or other appointment. Booking requests are not payments or confirmed contracts; the owner must respond first.
+
+## Adding a property as an owner
+
+Owners should prepare the following information before creating a listing:
+
+- Property title and category.
+- Sale price or monthly rent.
+- Currency and deposit requirements.
+- Bedrooms, bathrooms, area, and layout.
+- Amenities and living advantages.
+- Location and approximate map position.
+- House-view rules and lease protections.
+- Photos, floor plans, and optional video or 3D tour links.
+- Preferred contact details.
+
+The normal process is:
+
+1. Create or complete the owner profile.
+2. Submit verification evidence.
+3. Wait for administrator approval.
+4. Create a listing draft.
+5. Add property details and media.
+6. Submit the draft for review.
+7. Respond to questions, messages, and booking requests after publication.
+
+An owner can save a draft and edit it before submission. An owner cannot publish a listing or approve their own trust labels.
+
+## Reviews and trust labels
+
+Labels such as **Verified**, **Featured**, **On sale**, and **No agency fee** help visitors understand a listing quickly.
+
+Only the administrator can approve trust-sensitive labels and feature a property. Visitors should still review the listing details and communicate carefully before making decisions.
+
+## Showcase content
+
+The marketplace currently includes fictional showcase listings, owners, communities, banners, and media so the experience can be viewed immediately.
+
+Showcase content is not real inventory. It can be replaced with real owner-submitted listings through the normal verification and review process.
+
+## Safety and privacy
+
+- Verification documents are private and visible only to authorized administrators.
+- Public pages show only information intended for visitors.
+- Exact addresses remain controlled by the owner.
+- Suspicious listings, messages, or users can be reported.
+- Sign-in codes expire and should never be forwarded.
+- Do not send money, identity documents, or sensitive information until you have independently confirmed who you are dealing with.
+
+## What is not included
+
+The marketplace does not process payments, escrow, electronic signatures, legal contracts, MLS imports, third-party identity checks, or real-time chat.
+
+A booking request is an inquiry that needs an owner response. Any lease, sale, payment, or legal agreement must be completed through the appropriate real-world process outside this application.
+
+## Keeping the marketplace current
+
+Administrators should regularly:
+
+- Review new owners and listings.
+- Remove outdated or inaccurate properties.
+- Respond to reports.
+- Check promotional banners and featured properties.
+- Confirm that contact details and pricing remain current.
+
+The production website uses Cloudflare for hosting, database storage, media storage, email delivery, and background notifications. There is one local setup for testing and one live production website; no separate staging website is used.
+
+## Help
+
+For a property question, contact the owner shown on the listing. For account, moderation, or marketplace questions, contact the marketplace administrator at **account@aliahad.com**.
