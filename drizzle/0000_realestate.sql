@@ -1,0 +1,18 @@
+CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY NOT NULL, email TEXT NOT NULL UNIQUE, role TEXT NOT NULL DEFAULT 'house_hunter', name TEXT, status TEXT NOT NULL DEFAULT 'active', created_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS owner_verifications (id TEXT PRIMARY KEY NOT NULL, user_id TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending', evidence_key TEXT, rejection_reason TEXT, reviewed_at INTEGER, created_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS communities (id TEXT PRIMARY KEY NOT NULL, slug TEXT NOT NULL UNIQUE, name TEXT NOT NULL, overview TEXT, advantage TEXT, address TEXT, created_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS listings (id TEXT PRIMARY KEY NOT NULL, owner_id TEXT NOT NULL, community_id TEXT, slug TEXT NOT NULL UNIQUE, title TEXT NOT NULL, category TEXT NOT NULL, commercial_type TEXT, transaction_mode TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'draft', price INTEGER NOT NULL, deposit_amount INTEGER, area INTEGER, bedrooms INTEGER, bathrooms INTEGER, location TEXT, address TEXT, description TEXT, tags_json TEXT, features_json TEXT, lat TEXT, lng TEXT, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS listing_media (id TEXT PRIMARY KEY NOT NULL, listing_id TEXT NOT NULL, kind TEXT NOT NULL, storage_key TEXT, external_url TEXT, label TEXT, sort_order INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS favorites (id TEXT PRIMARY KEY NOT NULL, user_id TEXT NOT NULL, listing_id TEXT NOT NULL, created_at INTEGER NOT NULL, UNIQUE(user_id, listing_id));
+CREATE TABLE IF NOT EXISTS conversations (id TEXT PRIMARY KEY NOT NULL, listing_id TEXT NOT NULL, seeker_id TEXT NOT NULL, owner_id TEXT NOT NULL, created_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS messages (id TEXT PRIMARY KEY NOT NULL, conversation_id TEXT NOT NULL, sender_id TEXT NOT NULL, body TEXT NOT NULL, read_at INTEGER, created_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS booking_requests (id TEXT PRIMARY KEY NOT NULL, listing_id TEXT NOT NULL, seeker_id TEXT NOT NULL, owner_id TEXT NOT NULL, requested_date TEXT NOT NULL, note TEXT, status TEXT NOT NULL DEFAULT 'requested', created_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS community_questions (id TEXT PRIMARY KEY NOT NULL, community_id TEXT NOT NULL, author_id TEXT NOT NULL, body TEXT NOT NULL, created_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS community_answers (id TEXT PRIMARY KEY NOT NULL, question_id TEXT NOT NULL, author_id TEXT NOT NULL, body TEXT NOT NULL, created_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS reports (id TEXT PRIMARY KEY NOT NULL, reporter_id TEXT NOT NULL, listing_id TEXT, reason TEXT NOT NULL, details TEXT, status TEXT NOT NULL DEFAULT 'open', created_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS marketing_banners (id TEXT PRIMARY KEY NOT NULL, title TEXT NOT NULL, body TEXT, image_key TEXT, href TEXT, status TEXT NOT NULL DEFAULT 'draft', starts_at INTEGER, ends_at INTEGER, created_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS auth_challenges (id TEXT PRIMARY KEY NOT NULL, email TEXT NOT NULL, code_hash TEXT NOT NULL, expires_at INTEGER NOT NULL, used_at INTEGER, attempts INTEGER NOT NULL DEFAULT 0, request_ip TEXT, user_agent TEXT, created_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS audit_events (id TEXT PRIMARY KEY NOT NULL, actor_id TEXT, action TEXT NOT NULL, entity_type TEXT, entity_id TEXT, metadata_json TEXT, created_at INTEGER NOT NULL);
+CREATE VIRTUAL TABLE IF NOT EXISTS listing_search USING fts5(listing_id UNINDEXED, title, address, location, description, features);
+CREATE INDEX IF NOT EXISTS listings_status_idx ON listings(status);
+CREATE INDEX IF NOT EXISTS listings_location_idx ON listings(location);
